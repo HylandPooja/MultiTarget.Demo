@@ -1,0 +1,51 @@
+diff --git a/ITimeProvider.cs b/ITimeProvider.cs
+index 8521505..45c6a0a 100644
+--- a/ITimeProvider.cs
++++ b/ITimeProvider.cs
+@@ -23,12 +23,6 @@ namespace MultiTarget.Demo
+ 
+     /// <summary>
+     /// Time provider that periodically synchronises against a remote server clock.
+-    /// <para>
+-    /// Pattern: <c>#if NETFRAMEWORK</c> guards a private field and constructor body
+-    /// that depend on a .NET Framework-only type (<see cref="LegacyRemoteClockClient"/>).
+-    /// On .NET Standard the constructor throws <see cref="NotImplementedException"/> until
+-    /// a cross-platform implementation is provided.
+-    /// </para>
+     /// </summary>
+     public class SynchronizedTimeProvider : ITimeProvider
+     {
+@@ -38,21 +32,12 @@ namespace MultiTarget.Demo
+         private static TimeSpan _offset = TimeSpan.Zero;
+         private static readonly object _lock = new object();
+ 
+-#if NETFRAMEWORK  // (NETCONV_REMOTE_CLOCK_NETFRAMEWORK)
+-        // LegacyRemoteClockClient uses HttpWebRequest, which requires the full .NET
+-        // Framework System.Net stack that is not available on .NET Standard.
+         private readonly LegacyRemoteClockClient _remoteClockClient;
+-#endif
+ 
+         /// <param name="serverBaseUrl">Base URL of the time-sync endpoint.</param>
+         public SynchronizedTimeProvider(string serverBaseUrl)
+         {
+-#if NETFRAMEWORK  // (NETCONV_REMOTE_CLOCK_NETFRAMEWORK)
+             _remoteClockClient = new LegacyRemoteClockClient(serverBaseUrl);
+-#else
+-            throw new NotImplementedException(
+-                "SynchronizedTimeProvider is not yet implemented for .NET Standard / .NET Core.");
+-#endif
+         }
+ 
+         /// <inheritdoc/>
+@@ -93,11 +78,7 @@ namespace MultiTarget.Demo
+         /// </summary>
+         public DateTime GetServerUtcNow()
+         {
+-#if NETFRAMEWORK  // (NETCONV_REMOTE_CLOCK_NETFRAMEWORK)
+             return _remoteClockClient.FetchUtcNow();
+-#else
+-            throw new NotImplementedException();
+-#endif
+         }
+     }
+ }

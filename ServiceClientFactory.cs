@@ -6,9 +6,9 @@ namespace MultiTarget.Demo
     /// <summary>Identifies the type of HTTP client to create.</summary>
     public enum HttpClientType
     {
-        /// <summary>Standard synchronous client backed by <see cref="WebClient"/> on .NET Framework.</summary>
+        /// <summary>Standard synchronous client.</summary>
         Standard,
-        /// <summary>Optimised client with connection pooling; uses <c>HttpClient</c> on .NET Standard.</summary>
+        /// <summary>Optimised client with connection pooling; uses <c>HttpClient</c>.</summary>
         Optimized,
     }
 
@@ -23,14 +23,8 @@ namespace MultiTarget.Demo
     }
 
     /// <summary>
-    /// Factory that creates <see cref="IServiceClient"/> instances whose concrete type
-    /// differs between .NET Framework and .NET Standard.
+    /// Factory that creates <see cref="IServiceClient"/> instances.
     /// </summary>
-    /// <remarks>
-    /// Pattern: a <c>switch</c> statement whose <c>case</c> bodies are separated by
-    /// <c>#if NETFRAMEWORK</c> / <c>#else</c> so each target compiles a different
-    /// implementation while sharing the routing logic.
-    /// </remarks>
     public static class ServiceClientFactory
     {
         public static IServiceClient CreateStandardClient(string baseUrl, CookieContainer? cookies = null)
@@ -43,19 +37,12 @@ namespace MultiTarget.Demo
         {
             switch (type)
             {
-#if NETFRAMEWORK  // Keep legacy WebClient-based implementations for .NET Framework consumers.
-                case HttpClientType.Standard:
-                    return new LegacyWebClientAdapter(baseUrl, cookies);
-
-                case HttpClientType.Optimized:
-                    return new LegacyWebClientAdapter(baseUrl, cookies) { UseKeepAlive = true };
-#else
                 case HttpClientType.Standard:
                     return new ModernHttpClientAdapter(baseUrl);
 
                 case HttpClientType.Optimized:
                     return new ModernHttpClientAdapter(baseUrl, handlerLifetime: TimeSpan.FromMinutes(5));
-#endif
+
                 default:
                     throw new ArgumentOutOfRangeException(nameof(type), type, null);
             }
@@ -67,13 +54,9 @@ namespace MultiTarget.Demo
         /// </summary>
         public static IServiceClient? GetCachedClient(string baseUrl)
         {
-#if NETFRAMEWORK
-            return ServiceClientCache.Get(baseUrl);
-#else
-            // On .NET Standard the cache is not maintained; callers are responsible
-            // for managing client lifetimes via DI or a shared HttpClient instance.
+            // Callers are responsible for managing client lifetimes via DI or a
+            // shared HttpClient instance.
             return null;
-#endif
         }
     }
 }
