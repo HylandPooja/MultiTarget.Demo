@@ -8,17 +8,7 @@ namespace MultiTarget.Demo
     /// An <see cref="XmlReader"/> wrapper that supports optional case-insensitive
     /// element / attribute name matching.
     /// </summary>
-    /// <remarks>
-    /// Pattern: the class is <c>public</c> on .NET Framework (where external callers may
-    /// reference it directly) but <c>internal</c> on .NET Standard, because there it is
-    /// consumed only inside this assembly.
-    /// </remarks>
-#if NETFRAMEWORK  // Keep public on .NET Framework for backward-compatibility with existing consumers.
-    public
-#else
-    internal
-#endif
-    sealed class XmlReaderWrapper : XmlReader
+    public sealed class XmlReaderWrapper : XmlReader
     {
         private readonly bool _caseInsensitive;
         private readonly XmlTextReader _inner;
@@ -28,14 +18,11 @@ namespace MultiTarget.Demo
         {
             _caseInsensitive = caseInsensitive;
 
-            // ProhibitDtd guards against XXE attacks.
 #pragma warning disable CA3075
             _inner = new XmlTextReader(textReader);
 #pragma warning restore CA3075
             _inner.XmlResolver = null;
-#pragma warning disable CS0618  // ProhibitDtd is obsolete in newer SDKs but correctly sets DtdProcessing.Prohibit
-            _inner.ProhibitDtd = true;
-#pragma warning restore CS0618
+            _inner.DtdProcessing = DtdProcessing.Prohibit;
         }
 
         // ── Name comparison helpers ──────────────────────────────────────────────

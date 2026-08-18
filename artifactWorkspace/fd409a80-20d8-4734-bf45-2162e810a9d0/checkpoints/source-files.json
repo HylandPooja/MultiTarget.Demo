@@ -1,0 +1,26 @@
+{
+  "jobId": "fd409a80-20d8-4734-bf45-2162e810a9d0",
+  "solutionRootPath": "C:\\AWSTransform\\MultiTarget.Demo",
+  "createdAt": "2026-08-18T14:00:01.434Z",
+  "sourceFiles": [
+    "C:\\AWSTransform\\MultiTarget.Demo\\ServiceClientImplementations.cs",
+    "C:\\AWSTransform\\MultiTarget.Demo\\EncryptedDataProcessor.cs",
+    "C:\\AWSTransform\\MultiTarget.Demo\\Streaming\\DownloadStream.cs",
+    "C:\\AWSTransform\\MultiTarget.Demo\\XmlReaderWrapper.cs",
+    "C:\\AWSTransform\\MultiTarget.Demo\\ITimeProvider.cs",
+    "C:\\AWSTransform\\MultiTarget.Demo\\ServiceClientFactory.cs",
+    "C:\\AWSTransform\\MultiTarget.Demo\\LegacyRemoteClockClient.cs",
+    "C:\\AWSTransform\\MultiTarget.Demo\\MultiTarget.Demo.sln",
+    "C:\\AWSTransform\\MultiTarget.Demo\\.gitattributes",
+    "C:\\AWSTransform\\MultiTarget.Demo\\.gitignore",
+    "C:\\AWSTransform\\MultiTarget.Demo\\Directory.Build.props",
+    "C:\\AWSTransform\\MultiTarget.Demo\\MultiTarget.Demo.csproj",
+    "C:\\AWSTransform\\MultiTarget.Demo\\MultiTarget.Demo.csproj",
+    "C:\\AWSTransform\\MultiTarget.Demo\\MultiTarget.Demo.sln",
+    "C:\\AWSTransform\\MultiTarget.Demo\\.gitattributes",
+    "C:\\AWSTransform\\MultiTarget.Demo\\.gitignore",
+    "C:\\AWSTransform\\MultiTarget.Demo\\Directory.Build.props"
+  ],
+  "lastAppliedTimestamp": 1787065539675,
+  "lastAppliedStepId": "0001-b3799d06-c422-4934-b42d-476dcdc5033b"
+}

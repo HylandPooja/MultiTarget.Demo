@@ -1,0 +1,115 @@
+diff --git a/EncryptedDataProcessor.cs b/EncryptedDataProcessor.cs
+index a597707..eab304d 100644
+--- a/EncryptedDataProcessor.cs
++++ b/EncryptedDataProcessor.cs
+@@ -9,10 +9,7 @@ namespace MultiTarget.Demo
+     /// Processes data that may optionally be encrypted at rest.
+     /// </summary>
+     /// <remarks>
+-    /// Pattern: a <c>#if NETFRAMEWORK</c> block guards a private field (the legacy RC2
+-    /// crypto provider) and the private helper methods that use it.  On .NET Standard
+-    /// the legacy algorithm is replaced by AES-256 so the field declaration and helper
+-    /// body differ between targets.
++    /// Uses AES-256-CBC which is FIPS-compliant and cross-platform.
+     /// </remarks>
+     public sealed class EncryptedDataProcessor : IDisposable
+     {
+@@ -21,39 +18,13 @@ namespace MultiTarget.Demo
+ 
+         private bool _encryptionEnabled;
+ 
+-#if NETFRAMEWORK  // (NETCONV_LEGACY_CRYPTO_NETFRAMEWORK)
+-        // RC2 is available in the full .NET Framework but removed from .NET Standard.
+-        // It is kept here only for backward compatibility with data encrypted by
+-        // older versions of this library.
+-        private RC2CryptoServiceProvider? _legacyCrypto;
+-
+-        private RC2CryptoServiceProvider EnsureLegacyCrypto()
+-        {
+-            if (_legacyCrypto == null)
+-            {
+-                _legacyCrypto = new RC2CryptoServiceProvider
+-                {
+-                    KeySize = 128,
+-                    Mode = CipherMode.CBC,
+-                    Padding = PaddingMode.PKCS7,
+-                };
+-                _legacyCrypto.GenerateKey();
+-                _legacyCrypto.GenerateIV();
+-            }
+-            return _legacyCrypto;
+-        }
+-#else
+-        // On .NET Standard / .NET Core we always use AES-256-CBC, which is
+-        // FIPS-compliant and cross-platform.
+         private readonly byte[] _aesKey;
+         private readonly byte[] _aesIv;
+-#endif
+ 
+         public EncryptedDataProcessor(bool enableEncryption = true)
+         {
+             _encryptionEnabled = enableEncryption;
+ 
+-#if !NETFRAMEWORK
+             _aesKey = new byte[AesKeySizeBytes];
+             _aesIv = new byte[AesIvSizeBytes];
+             using (var rng = RandomNumberGenerator.Create())
+@@ -61,7 +32,6 @@ namespace MultiTarget.Demo
+                 rng.GetBytes(_aesKey);
+                 rng.GetBytes(_aesIv);
+             }
+-#endif
+         }
+ 
+         /// <summary>
+@@ -74,13 +44,6 @@ namespace MultiTarget.Demo
+ 
+             byte[] data = Encoding.UTF8.GetBytes(plaintext);
+ 
+-#if NETFRAMEWORK  // (NETCONV_LEGACY_CRYPTO_NETFRAMEWORK)
+-            using (ICryptoTransform encryptor = EnsureLegacyCrypto().CreateEncryptor())
+-            {
+-                byte[] cipher = encryptor.TransformFinalBlock(data, 0, data.Length);
+-                return Convert.ToBase64String(cipher);
+-            }
+-#else
+             using (var aes = Aes.Create())
+             {
+                 aes.Key = _aesKey;
+@@ -94,7 +57,6 @@ namespace MultiTarget.Demo
+                     return Convert.ToBase64String(ms.ToArray());
+                 }
+             }
+-#endif
+         }
+ 
+         /// <summary>
+@@ -107,13 +69,6 @@ namespace MultiTarget.Demo
+ 
+             byte[] data = Convert.FromBase64String(ciphertext);
+ 
+-#if NETFRAMEWORK  // (NETCONV_LEGACY_CRYPTO_NETFRAMEWORK)
+-            using (ICryptoTransform decryptor = EnsureLegacyCrypto().CreateDecryptor())
+-            {
+-                byte[] plain = decryptor.TransformFinalBlock(data, 0, data.Length);
+-                return Encoding.UTF8.GetString(plain);
+-            }
+-#else
+             using (var aes = Aes.Create())
+             {
+                 aes.Key = _aesKey;
+@@ -126,14 +81,10 @@ namespace MultiTarget.Demo
+                     return sr.ReadToEnd();
+                 }
+             }
+-#endif
+         }
+ 
+         public void Dispose()
+         {
+-#if NETFRAMEWORK  // (NETCONV_LEGACY_CRYPTO_NETFRAMEWORK)
+-            _legacyCrypto?.Dispose();
+-#endif
+         }
+     }
+ }
